@@ -5,6 +5,8 @@
 <title>Amigo Secreto da Família</title>
 <meta name="claude:search" content="Site de amigo secreto (secret santa) para brincar em família. Cadastre os participantes, defina quem não pode tirar quem, faça o sorteio e cada pessoa vê em segredo quem tirou. Visual natalino em vermelho e verde.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <style>
 :root{--bg:#fbf6ef;--card:#fff;--ink:#2b2220;--mute:#7a6a64;--red:#c62f2f;--red2:#a42424;--green:#1f6b4a;--line:#eadfd2;--chip:#f4ebe0;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -132,7 +134,7 @@ textarea{width:100%;min-height:70px;padding:12px;border-radius:10px;border:1px s
 (function(){
   var pessoas=[], regras=[], sorteio=null, feitos={}, atual=null;
   var $=function(i){return document.getElementById(i)};
-  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
   function renderPessoas(){
     $('chips').innerHTML=pessoas.map(function(p,i){return '<span class="chip">'+esc(p)+'<button data-i="'+i+'" aria-label="Remover">×</button></span>'}).join('');
@@ -171,11 +173,12 @@ textarea{width:100%;min-height:70px;padding:12px;border-radius:10px;border:1px s
     if(a===b)return true;
     return regras.some(function(r){return (r[0]===a&&r[1]===b)||(r[2]&&r[0]===b&&r[1]===a)});
   }
+  function rnd(m){var u=new Uint32Array(1),lim=Math.floor(4294967296/m)*m;do{crypto.getRandomValues(u)}while(u[0]>=lim);return u[0]%m}
   function tentar(){
     var n=pessoas.length;
     for(var t=0;t<5000;t++){
       var alvo=[]; for(var i=0;i<n;i++)alvo.push(i);
-      for(var j=n-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var x=alvo[j];alvo[j]=alvo[k];alvo[k]=x}
+      for(var j=n-1;j>0;j--){var k=rnd(j+1);var x=alvo[j];alvo[j]=alvo[k];alvo[k]=x}
       var ok=true; for(var q=0;q<n;q++){if(proibido(q,alvo[q])){ok=false;break}}
       if(ok)return alvo;
     }
@@ -237,7 +240,7 @@ textarea{width:100%;min-height:70px;padding:12px;border-radius:10px;border:1px s
     return d;
   }
   function linkWpp(i,tel){
-    var site=location.href.split('#')[0];
+    var site=(location.origin&&location.origin!=='null')?location.origin+location.pathname:location.href.split(/[?#]/)[0];
     var code=enc(JSON.stringify([pessoas[i],pessoas[sorteio[i]]]));
     var info=$('info').value.trim();
     var msg='🎁 *Amigo Secreto da família!*\nOlá, '+pessoas[i]+'! Seu resultado está em código, para ninguém ver.\n'+(info?info+'\n':'')+'\n1) Abra: '+site+'\n2) Toque em "Recebi um código no WhatsApp" e cole o código abaixo:\n\n'+code;
@@ -246,7 +249,7 @@ textarea{width:100%;min-height:70px;padding:12px;border-radius:10px;border:1px s
   }
   function renderWpp(){
     $('wlist').innerHTML=pessoas.map(function(p,i){
-      return '<div class="wrow"><b>'+esc(p)+'</b><input type="tel" inputmode="tel" placeholder="(61) 99999-9999" data-t="'+i+'"><a class="btn" target="_blank" rel="noopener" data-a="'+i+'" href="'+linkWpp(i,'')+'">Enviar</a></div>';
+      return '<div class="wrow"><b>'+esc(p)+'</b><input type="tel" inputmode="tel" placeholder="(61) 99999-9999" data-t="'+i+'"><a class="btn" target="_blank" rel="noopener noreferrer" data-a="'+i+'" href="'+linkWpp(i,'')+'">Enviar</a></div>';
     }).join('');
   }
   $('wlist').oninput=function(e){
