@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Amigo Secreto da Família</title>
+<meta name="claude:search" content="Site de amigo secreto (secret santa) para brincar em família. Cadastre os participantes, defina quem não pode tirar quem, faça o sorteio e cada pessoa vê em segredo quem tirou. Visual natalino em vermelho e verde.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf6ef;--card:#fff;--ink:#2b2220;--mute:#7a6a64;--red:#c62f2f;--red2:#a42424;--green:#1f6b4a;--line:#eadfd2;--chip:#f4ebe0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1514;--card:#271e1c;--ink:#f4ebe3;--mute:#b3a199;--red:#e04b4b;--red2:#c93b3b;--green:#4fb98a;--line:#3a2d2a;--chip:#33262a}}
+:root[data-theme="dark"]{--bg:#1b1514;--card:#271e1c;--ink:#f4ebe3;--mute:#b3a199;--red:#e04b4b;--red2:#c93b3b;--green:#4fb98a;--line:#3a2d2a;--chip:#33262a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:8px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 12px}
+.row{display:flex;gap:8px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:600}
+.pri{background:var(--red);color:#fff}.pri:hover{background:var(--red2)}
+.sec{background:var(--chip);color:var(--ink)}
+.big{width:100%;font-size:18px;padding:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--chip);border-radius:999px;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px}
+.chip button{background:none;padding:0 6px;color:var(--mute);font-size:18px;line-height:1}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.err{color:var(--red);font-size:14px;margin:10px 0 0;min-height:1em}
+.rules{margin-top:10px}
+.rule{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rule button{background:none;color:var(--mute);padding:4px 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who{padding:18px 8px;background:var(--chip);color:var(--ink);font-size:17px}
+.who.done{opacity:.45;text-decoration:line-through}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:20px;padding:26px 22px;max-width:380px;width:100%;text-align:center}
+.box .name{font-size:30px;font-weight:800;color:var(--green);margin:10px 0 18px;word-break:break-word}
+.gift{font-size:44px}
+.top{display:flex;justify-content:center;gap:6px;margin-bottom:6px;font-size:30px}
+.hide{display:none}
+a.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:600;background:#1f9d55;color:#fff;white-space:nowrap;font-size:15px}
+a.btn.sent{opacity:.5}
+.wrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.wrow b{min-width:70px;max-width:90px;word-break:break-word}
+.wrow input{padding:10px;font-size:15px}
+details.card summary{cursor:pointer;font-weight:700}
+textarea{width:100%;min-height:70px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;margin:12px 0 8px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">🎄🎁</div>
+  <h1>Amigo Secreto</h1>
+  <p class="sub">Cadastre a família, sorteie e envie o resultado por WhatsApp ou passe o celular de mão em mão.</p>
+
+  <details class="card">
+    <summary>🔑 Recebi um código no WhatsApp</summary>
+    <textarea id="codigo" placeholder="Cole aqui a mensagem ou o código que você recebeu"></textarea>
+    <button class="pri big" id="vercod">Ver meu amigo secreto</button>
+    <p class="err" id="errcod"></p>
+  </details>
+
+  <section id="setup">
+    <div class="card">
+      <h2>1. Quem vai participar?</h2>
+      <div class="row">
+        <input id="nome" placeholder="Nome da pessoa" maxlength="30" autocomplete="off">
+        <button class="pri" id="add">Adicionar</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="hint">Mínimo de 3 pessoas.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Quem não pode tirar quem? <span style="font-weight:400;color:var(--mute)">(opcional)</span></h2>
+      <div class="row" style="flex-direction:column">
+        <select id="ra"></select>
+        <select id="rb"></select>
+        <label style="font-size:15px"><input type="checkbox" id="mut" checked style="width:auto;margin-right:6px">Valer nos dois sentidos (ex.: casais)</label>
+        <button class="sec" id="addr">Adicionar regra</button>
+      </div>
+      <div class="rules" id="rules"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Detalhes <span style="font-weight:400;color:var(--mute)">(opcional)</span></h2>
+      <input id="info" placeholder="Ex.: presente até R$ 50, troca dia 25" maxlength="80">
+    </div>
+
+    <button class="pri big" id="sortear">🎲 Sortear!</button>
+    <p class="err" id="err"></p>
+  </section>
+
+  <section id="reveal" class="hide">
+    <div class="card">
+      <h2>📲 Enviar por WhatsApp (anônimo)</h2>
+      <p class="hint" style="margin:0 0 14px">Cada mensagem leva um código embaralhado: nem você consegue ler quem a pessoa tirou. Digite o número com DDD (opcional) ou escolha o contato dentro do WhatsApp.</p>
+      <div id="wlist"></div>
+    </div>
+    <div class="card">
+      <h2>Ou: toque no seu nome para ver quem você tirou</h2>
+      <p class="hint" id="infoShow" style="margin:0 0 14px"></p>
+      <div class="grid" id="grid"></div>
+      <p class="hint">Cada pessoa vê só o seu e esconde a tela em seguida. Segredo é segredo! 🤫</p>
+    </div>
+    <button class="sec big" id="novo">Fazer novo sorteio</button>
+  </section>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div id="step1">
+      <div class="gift">🎁</div>
+      <p>Você é <b id="mnome"></b>?</p>
+      <p class="hint" style="margin-bottom:18px">Confirme que só você está olhando a tela.</p>
+      <button class="pri big" id="sim">Sim, mostrar</button>
+      <button class="sec big" id="nao" style="margin-top:10px">Cancelar</button>
+    </div>
+    <div id="step2" class="hide">
+      <p style="margin:0">Seu amigo secreto é</p>
+      <div class="name" id="alvo"></div>
+      <button class="pri big" id="ok">Entendi, esconder</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var pessoas=[], regras=[], sorteio=null, feitos={}, atual=null;
+  var $=function(i){return document.getElementById(i)};
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+  function renderPessoas(){
+    $('chips').innerHTML=pessoas.map(function(p,i){return '<span class="chip">'+esc(p)+'<button data-i="'+i+'" aria-label="Remover">×</button></span>'}).join('');
+    var opts=pessoas.map(function(p,i){return '<option value="'+i+'">'+esc(p)+'</option>'}).join('');
+    $('ra').innerHTML='<option value="">Pessoa A…</option>'+opts;
+    $('rb').innerHTML='<option value="">…não pode tirar B</option>'+opts;
+    renderRegras();
+  }
+  function renderRegras(){
+    $('rules').innerHTML=regras.map(function(r,i){
+      return '<div class="rule"><span>'+esc(pessoas[r[0]])+(r[2]?' ⇄ ':' → ')+esc(pessoas[r[1]])+'</span><button data-r="'+i+'" aria-label="Remover regra">✕</button></div>';
+    }).join('');
+  }
+  function addPessoa(){
+    var n=$('nome').value.trim(); $('err').textContent='';
+    if(!n)return;
+    if(pessoas.some(function(p){return p.toLowerCase()===n.toLowerCase()})){$('err').textContent='Já existe alguém com esse nome. Use um sobrenome ou apelido.';return}
+    pessoas.push(n); $('nome').value=''; $('nome').focus(); renderPessoas();
+  }
+  $('add').onclick=addPessoa;
+  $('nome').onkeydown=function(e){if(e.key==='Enter')addPessoa()};
+  $('chips').onclick=function(e){
+    var i=e.target.getAttribute('data-i'); if(i===null)return;
+    i=+i; pessoas.splice(i,1);
+    regras=regras.filter(function(r){return r[0]!==i&&r[1]!==i}).map(function(r){return [r[0]>i?r[0]-1:r[0],r[1]>i?r[1]-1:r[1],r[2]]});
+    renderPessoas();
+  };
+  $('addr').onclick=function(){
+    var a=$('ra').value,b=$('rb').value; $('err').textContent='';
+    if(a===''||b===''||a===b)return;
+    regras.push([+a,+b,$('mut').checked]); renderRegras();
+  };
+  $('rules').onclick=function(e){var i=e.target.getAttribute('data-r'); if(i===null)return; regras.splice(+i,1); renderRegras()};
+
+  function proibido(a,b){
+    if(a===b)return true;
+    return regras.some(function(r){return (r[0]===a&&r[1]===b)||(r[2]&&r[0]===b&&r[1]===a)});
+  }
+  function tentar(){
+    var n=pessoas.length;
+    for(var t=0;t<5000;t++){
+      var alvo=[]; for(var i=0;i<n;i++)alvo.push(i);
+      for(var j=n-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var x=alvo[j];alvo[j]=alvo[k];alvo[k]=x}
+      var ok=true; for(var q=0;q<n;q++){if(proibido(q,alvo[q])){ok=false;break}}
+      if(ok)return alvo;
+    }
+    return null;
+  }
+  $('sortear').onclick=function(){
+    $('err').textContent='';
+    if(pessoas.length<3){$('err').textContent='Adicione pelo menos 3 pessoas.';return}
+    var r=tentar();
+    if(!r){$('err').textContent='Não foi possível sortear com essas regras. Tente remover alguma.';return}
+    sorteio=r; feitos={};
+    $('infoShow').textContent=$('info').value.trim();
+    $('setup').classList.add('hide'); $('reveal').classList.remove('hide');
+    renderGrid(); renderWpp(); window.scrollTo(0,0);
+  };
+  function renderGrid(){
+    $('grid').innerHTML=pessoas.map(function(p,i){return '<button class="who'+(feitos[i]?' done':'')+'" data-w="'+i+'">'+esc(p)+'</button>'}).join('');
+  }
+  $('grid').onclick=function(e){
+    var w=e.target.getAttribute('data-w'); if(w===null)return;
+    atual=+w; $('mnome').textContent=pessoas[atual];
+    $('step1').classList.remove('hide'); $('step2').classList.add('hide');
+    $('modal').classList.add('on');
+  };
+  $('nao').onclick=function(){$('modal').classList.remove('on');atual=null};
+  $('sim').onclick=function(){
+    $('alvo').textContent=pessoas[sorteio[atual]];
+    $('step1').classList.add('hide'); $('step2').classList.remove('hide');
+  };
+  $('ok').onclick=function(){
+    if(atual!==null){feitos[atual]=true;renderGrid()} $('alvo').textContent=''; $('modal').classList.remove('on'); atual=null;
+  };
+  $('novo').onclick=function(){
+    if(Object.keys(feitos).length<pessoas.length && !window.__confirmado){
+      window.__confirmado=true; $('novo').textContent='Tem certeza? Toque de novo para refazer';
+      setTimeout(function(){window.__confirmado=false;$('novo').textContent='Fazer novo sorteio'},4000); return;
+    }
+    window.__confirmado=false; $('novo').textContent='Fazer novo sorteio';
+    sorteio=null; feitos={}; $('reveal').classList.add('hide'); $('setup').classList.remove('hide');
+  };
+  function enc(txt){
+    var b=new TextEncoder().encode(txt),k=new Uint8Array(6);crypto.getRandomValues(k);
+    var o=new Uint8Array(6+b.length);o.set(k);
+    for(var i=0;i<b.length;i++)o[6+i]=b[i]^k[i%6];
+    var s='';for(var j=0;j<o.length;j++)s+=String.fromCharCode(o[j]);
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function dec(c){
+    c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';
+    var s=atob(c),o=new Uint8Array(s.length);
+    for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);
+    var b=new Uint8Array(o.length-6);
+    for(var j=0;j<b.length;j++)b[j]=o[6+j]^o[j%6];
+    return JSON.parse(new TextDecoder().decode(b));
+  }
+  function fone(v){
+    var d=(v||'').replace(/\D/g,'');if(!d)return '';
+    if(d.length<=11)d='55'+d;
+    return d;
+  }
+  function linkWpp(i,tel){
+    var site=location.href.split('#')[0];
+    var code=enc(JSON.stringify([pessoas[i],pessoas[sorteio[i]]]));
+    var info=$('info').value.trim();
+    var msg='🎁 *Amigo Secreto da família!*\nOlá, '+pessoas[i]+'! Seu resultado está em código, para ninguém ver.\n'+(info?info+'\n':'')+'\n1) Abra: '+site+'\n2) Toque em "Recebi um código no WhatsApp" e cole o código abaixo:\n\n'+code;
+    var n=fone(tel);
+    return 'https://wa.me/'+n+'?text='+encodeURIComponent(msg);
+  }
+  function renderWpp(){
+    $('wlist').innerHTML=pessoas.map(function(p,i){
+      return '<div class="wrow"><b>'+esc(p)+'</b><input type="tel" inputmode="tel" placeholder="(61) 99999-9999" data-t="'+i+'"><a class="btn" target="_blank" rel="noopener" data-a="'+i+'" href="'+linkWpp(i,'')+'">Enviar</a></div>';
+    }).join('');
+  }
+  $('wlist').oninput=function(e){
+    var i=e.target.getAttribute('data-t');if(i===null)return;
+    var a=$('wlist').querySelector('[data-a="'+i+'"]');a.href=linkWpp(+i,e.target.value);
+  };
+  $('wlist').onclick=function(e){
+    var a=e.target.closest('a[data-a]');if(a)a.classList.add('sent');
+  };
+  $('vercod').onclick=function(){
+    $('errcod').textContent='';
+    var t=$('codigo').value.trim().split(/\s+/).pop()||'';
+    try{
+      var r=dec(t);if(!Array.isArray(r)||!r[1])throw 0;
+      atual=null;$('alvo').textContent=r[1];
+      $('step1').classList.add('hide');$('step2').classList.remove('hide');
+      $('modal').classList.add('on');
+    }catch(x){$('errcod').textContent='Código inválido. Cole a mensagem completa ou só o código.'}
+  };
+  renderPessoas();
+})();
+</script>
+</body>
+</html>
